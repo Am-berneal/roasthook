@@ -276,19 +276,97 @@ additional environment variables or a custom domain.
 <details>
 <summary><strong>Why does this exist when roast tools already exist?</strong></summary>
 <br>
-Because the ones we checked cache forever and have no real opt-out — see <a href="#why-roasthook">Why RoastHook</a>.
+
+Every comparable tool we researched has the same two flaws: the roast is generated once and cached
+forever, so cleaning up your profile never changes the joke, and opting out means filing a GitHub
+issue and waiting on a maintainer to act on it. RoastHook fixes both: it checks your real GitHub
+activity via the <a href="https://docs.github.com/en/rest/activity/events">public Events API</a>
+before ever serving a cached answer, and <code>/opt-out</code> is instant and self-serve, no ticket
+required. See <a href="#why-roasthook">Why RoastHook</a> for the full comparison table.
 </details>
 
 <details>
 <summary><strong>Is the freshness check instant?</strong></summary>
 <br>
-No — see <a href="#how-it-works">How it works</a>. GitHub's own latency guidance is 30 seconds to a few hours.
+
+No. RoastHook polls <a href="https://docs.github.com/en/rest/activity/events">GitHub's public Events
+API</a> instead of using a webhook, because GitHub doesn't allow a stranger's webhook to subscribe to
+your profile without you installing a <a href="https://docs.github.com/en/apps">GitHub App</a> first —
+that would break the "paste any username" experience. GitHub's own guidance is that public event
+delivery can lag <a href="https://docs.github.com/en/rest/using-the-rest-api/best-practices-for-using-the-rest-api">30
+seconds to several hours</a> depending on load. So if you push a commit and refresh immediately, you
+might briefly still see the old roast — RoastHook is activity-aware, not real-time, and the
+<a href="#how-it-works">How it works</a> section explains the trade-off in full.
 </details>
 
 <details>
 <summary><strong>Can I get my profile removed?</strong></summary>
 <br>
-Yes, any time, via <code>/opt-out</code> — no form, no waiting, and it's not publicly distinguishable from "never roasted."
+
+Yes, any time, through <a href="#"><code>/opt-out</code></a> — no form, no account, no waiting on a
+maintainer. Once opted out, your profile's permalink and badge both return the exact same response as
+a profile that was <em>never</em> roasted (see <a href="./functions/api/roast/%5Busername%5D.js"><code>functions/api/roast/[username].js</code></a>),
+so opting out is never a distinguishable public signal. The one caveat, listed under
+<a href="#not-verified-yet">Not verified yet</a>: there's currently no check that you actually own the
+username you're opting out, so this shouldn't be trusted in production without adding one.
+</details>
+
+<details>
+<summary><strong>Does RoastHook need my GitHub login or any permissions on my account?</strong></summary>
+<br>
+
+No. Every lookup goes through <a href="https://docs.github.com/en/rest">GitHub's public REST API</a>
+using only a username — no OAuth, no personal access token from you, no scopes requested. The optional
+<code>GITHUB_API_KEY</code> environment variable (see <a href="#environment-variables">Environment
+variables</a>) belongs to whoever runs the instance, purely to raise the unauthenticated rate limit
+from 60 to 5,000 requests/hour; it is never tied to the profile being roasted.
+</details>
+
+<details>
+<summary><strong>Can I roast a private profile, or one that doesn't exist?</strong></summary>
+<br>
+
+Only public GitHub data is used, so a private profile simply returns <code>404 No such GitHub user</code>
+from <a href="./functions/api/roast.js"><code>/api/roast</code></a> — the same response as a typo'd or
+nonexistent username. RoastHook has no way to distinguish "private" from "doesn't exist," by design,
+since trying to tell them apart would itself leak information about private accounts.
+</details>
+
+<details>
+<summary><strong>Why is there a roast "battle" mode — what does it actually compare?</strong></summary>
+<br>
+
+<a href="#features"><code>/battle</code></a> sends both usernames' real profile and repo data to
+<a href="https://platform.openai.com/docs/models/gpt-4o-mini">OpenAI's <code>gpt-4o-mini</code></a> in
+a single request (see <a href="./functions/api/battle.js"><code>functions/api/battle.js</code></a>),
+which writes an individual roast for each fighter and picks a winner with a one-line verdict. It's
+entirely qualitative — there's no scoring rubric like stars or commit count — and nothing is cached,
+since a verdict between two independently-moving profiles has no natural "still valid" window the way
+a single roast does.
+</details>
+
+<details>
+<summary><strong>Can I self-host this, or does it only work on Cloudflare?</strong></summary>
+<br>
+
+The backend is written against the <a href="https://developers.cloudflare.com/pages/functions/">Cloudflare
+Pages Functions</a> request/response contract and <a href="https://developers.cloudflare.com/d1/">D1</a>'s
+query API specifically, so as shipped it's Cloudflare-only. Porting it elsewhere mainly means swapping
+<a href="./functions/_lib/github.js"><code>functions/_lib/</code></a>'s D1 calls for another SQL store —
+the GitHub and OpenAI logic in that folder has no Cloudflare-specific dependency and can be reused as-is.
+</details>
+
+<details>
+<summary><strong>What does it cost to run?</strong></summary>
+<br>
+
+<a href="https://developers.cloudflare.com/pages/">Cloudflare Pages</a> and
+<a href="https://developers.cloudflare.com/d1/">D1</a> both have generous free tiers suitable for a
+personal instance. The only metered cost is <a href="https://openai.com/api/pricing/">OpenAI API usage</a>
+for <code>gpt-4o-mini</code>, which only runs on a cache miss — see <a href="#how-it-works">How it
+works</a> — so cost scales with how often people's GitHub activity changes, not with page views. There
+is currently no rate limiting (see <a href="#not-verified-yet">Not verified yet</a>), so a public
+instance should add some before costs become a concern.
 </details>
 
 ## Contributing
