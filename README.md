@@ -305,10 +305,44 @@ first — several known gaps (opt-out auth, rate limiting) are open invitations,
 
 ## License
 
-[MIT](./LICENSE) — do whatever you want with it, including roasting it.
+Released under the [MIT License](./LICENSE) — one of the most permissive open-source licenses available (see the
+[plain-English summary on choosealicense.com](https://choosealicense.com/licenses/mit/)).
+
+| You may | You must | You may not |
+|---|---|---|
+| ✅ Use commercially | ✅ Keep the [copyright notice](./LICENSE) in copies | ❌ Hold the authors liable for damages |
+| ✅ Modify the source | ✅ Keep the license text in copies | |
+| ✅ Distribute copies | | |
+| ✅ Sublicense | | |
+| ✅ Use privately | | |
+
+In short: fork it, deploy your own instance, roast your friends, sell a hosted version if you want —
+just keep the [license file](./LICENSE) attached and don't expect a warranty. SPDX identifier:
+[`MIT`](https://spdx.org/licenses/MIT.html).
 
 ## Acknowledgements
 
-- Fonts: [Mulish](https://fonts.google.com/specimen/Mulish), [Instrument Sans](https://fonts.google.com/specimen/Instrument+Sans), [Spline Sans Mono](https://fonts.google.com/specimen/Spline+Sans+Mono)
-- Badge format: [shields.io `endpoint` schema](https://shields.io/endpoint)
-- Icons in badges via [Simple Icons](https://simpleicons.org/), served through [shields.io](https://shields.io/)
+RoastHook is built on a handful of open tools and conventions. None of them sponsor this project —
+they're credited here because the project genuinely depends on them.
+
+**Typography** — the design system's three typefaces, all open-source and served via [Google Fonts](https://fonts.google.com/):
+
+| Typeface | Used for | Specimen |
+|---|---|---|
+| [Mulish](https://fonts.google.com/specimen/Mulish) | Display headings, page titles | [Google Fonts page](https://fonts.google.com/specimen/Mulish) |
+| [Instrument Sans](https://fonts.google.com/specimen/Instrument+Sans) | Body copy, paragraphs | [Google Fonts page](https://fonts.google.com/specimen/Instrument+Sans) |
+| [Spline Sans Mono](https://fonts.google.com/specimen/Spline+Sans+Mono) | Code, labels, the mono-styled UI chrome | [Google Fonts page](https://fonts.google.com/specimen/Spline+Sans+Mono) |
+
+**Badges & icons:**
+
+- Badge markup follows the [shields.io](https://shields.io/) `endpoint` schema (used by [`/badge/:username.json`](./functions/badge/%5Busername%5D.json.js)) and its [`for-the-badge` style](https://shields.io/badges) (used at the top of this README).
+- Logos inside badges are pulled from [Simple Icons](https://simpleicons.org/), an open-source library of brand icons, rendered through shields.io's `logo=` parameter.
+
+**Runtime & platform:**
+
+- [React](https://react.dev/), [React Router](https://reactrouter.com/), [Vite](https://vitejs.dev/), and [Tailwind CSS](https://tailwindcss.com/) — the entire frontend toolchain, all open-source.
+- [Cloudflare Pages](https://developers.cloudflare.com/pages/), [Pages Functions](https://developers.cloudflare.com/pages/functions/), [D1](https://developers.cloudflare.com/d1/), and the [Wrangler CLI](https://developers.cloudflare.com/workers/wrangler/) — hosting, compute, database, and deploy tooling.
+- [GitHub's REST API](https://docs.github.com/en/rest) and [public Events API](https://docs.github.com/en/rest/activity/events) — the data source this entire project is built around.
+- [OpenAI's `gpt-4o-mini`](https://platform.openai.com/docs/models/gpt-4o-mini) via the [Chat Completions API](https://platform.openai.com/docs/api-reference/chat) — generates every roast and battle verdict.
+
+If you spot something uncredited, [open a PR](#contributing) — this list is meant to be accurate, not just polite.
