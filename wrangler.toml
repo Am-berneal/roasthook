@@ -1,0 +1,8 @@
+name = "roasthook"
+compatibility_date = "2024-07-29"
+pages_build_output_dir = "dist"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "roasthook"
+database_id = "replace-with-real-d1-id"

@@ -1,0 +1,4 @@
+# SPA fallback: Pages Functions routes (/api/*, /badge/*) are matched first
+# automatically and take priority over this, so this only ever catches
+# client-side router paths like /r/:username, /battle, /opt-out, etc.
+/*    /index.html   200
