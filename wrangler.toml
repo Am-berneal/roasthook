@@ -5,4 +5,4 @@ pages_build_output_dir = "dist"
 [[d1_databases]]
 binding = "DB"
 database_name = "roasthook"
-database_id = "replace-with-real-d1-id"
+database_id = "b57d29e6-7ebb-4a27-aa8b-ff3d48ed9c1f"
