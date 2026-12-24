@@ -5,7 +5,10 @@ const API = 'https://api.github.com';
 
 function headers(env) {
 	const h = { Accept: 'application/vnd.github+json', 'User-Agent': 'roasthook' };
-	if (env?.GITHUB_API_KEY) h.Authorization = `Bearer ${env.GITHUB_API_KEY}`;
+	// Classic personal access tokens use the "token" scheme, not "Bearer"
+	// (Bearer is for GitHub Apps/OAuth app tokens and fine-grained PATs via
+	// their own flow — a classic PAT sent as "Bearer" gets a 401 from GitHub).
+	if (env?.GITHUB_API_KEY) h.Authorization = `token ${env.GITHUB_API_KEY}`;
 	return h;
 }
 
