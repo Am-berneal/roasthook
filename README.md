@@ -19,6 +19,8 @@
 <p align="center">
   <a href="#why-roasthook">Why</a> ·
   <a href="#how-it-works">How it works</a> ·
+  <a href="#technical-architecture">Architecture</a> ·
+  <a href="#screenshots">Screenshots</a> ·
   <a href="#features">Features</a> ·
   <a href="#tech-stack">Tech stack</a> ·
   <a href="#project-structure">Structure</a> ·
@@ -52,24 +54,18 @@ Every comparable roast tool we researched shares the same two flaws:
 
 ## How it works
 
-```
- you paste a username
-         │
-         ▼
- ┌───────────────────┐      cache hit, no new       ┌──────────────────────┐
- │ /api/roast (POST)  │────── activity found ───────▶│ serve cached roast    │
- └─────────┬──────────┘                              └──────────────────────┘
-           │ cache miss, or new public event found
-           ▼
- ┌───────────────────────────┐     ┌───────────────────────────┐
- │ GitHub REST: profile+repos │────▶│ OpenAI gpt-4o-mini: roast  │
- └───────────────────────────┘     └──────────────┬────────────┘
-                                                    ▼
-                                      ┌───────────────────────────┐
-                                      │ write to D1 (roasts +      │
-                                      │ roast_history), return it  │
-                                      └───────────────────────────┘
-```
+<p align="center">
+  <img src="./assets/how-it-works.svg" alt="RoastHook request flow: username submitted, freshness checked against GitHub's public Events API, cache hit serves instantly, cache miss calls GitHub REST and OpenAI gpt-4o-mini, result written to D1" width="820" />
+</p>
+
+Every request to [`POST /api/roast`](./functions/api/roast.js) checks opt-out status first, then asks
+[`isStale()`](./functions/_lib/freshness.js) whether the cached roast is still good. That function
+ETag-polls [GitHub's public Events API](https://docs.github.com/en/rest/activity/events): a `304 Not Modified`
+means nothing happened since the last roast, so the cached text is served instantly with no model
+call at all. Only when a newer public event is found does it call the
+[GitHub REST API](https://docs.github.com/en/rest) for the profile and repos, hand that to
+[OpenAI `gpt-4o-mini`](https://platform.openai.com/docs/models/gpt-4o-mini), and write the result to
+[Cloudflare D1](https://developers.cloudflare.com/d1/).
 
 GitHub does **not** let a stranger's [webhook](https://docs.github.com/en/webhooks/about-webhooks) subscribe to your
 profile without you first installing a [GitHub App](https://docs.github.com/en/apps) — confirmed via
@@ -78,6 +74,41 @@ incompatible with "paste any username, zero friction," so RoastHook polls
 the public events feed instead of using a true webhook. GitHub's own docs
 note event delivery can lag [30 seconds to several hours](https://docs.github.com/en/rest/using-the-rest-api/best-practices-for-using-the-rest-api) — RoastHook is
 **activity-aware**, not real-time, and says so rather than pretending otherwise.
+
+## Technical architecture
+
+<p align="center">
+  <img src="./assets/architecture.svg" alt="RoastHook architecture: React SPA in the browser talks to Cloudflare Pages, which serves static assets and runs Pages Functions, which read and write Cloudflare D1 and call the GitHub REST API and OpenAI API" width="820" />
+</p>
+
+Three logical layers, deployed as a single [Cloudflare Pages](https://developers.cloudflare.com/pages/) project:
+
+- **Client** — a [React 18](https://react.dev/) single-page app built with [Vite](https://vitejs.dev/) and
+  routed with [React Router](https://reactrouter.com/). It only ever talks to its own origin
+  (`/api/*`, `/badge/*`); it holds no secrets and makes no third-party calls directly.
+- **Edge compute** — [Cloudflare Pages Functions](https://developers.cloudflare.com/pages/functions/), a set of
+  file-routed, framework-agnostic handlers under [`functions/`](./functions). They run per-request at
+  Cloudflare's edge, next to the data, instead of in a long-lived server process.
+- **Data + external APIs** — [Cloudflare D1](https://developers.cloudflare.com/d1/) (SQLite) stores roasts and
+  history; the [GitHub REST API](https://docs.github.com/en/rest) supplies profile data and the freshness
+  signal; the [OpenAI API](https://platform.openai.com/docs/api-reference) generates the actual roast text.
+  Both are called only from Functions, never from the browser, so API keys never reach the client.
+
+Shipping is a single command — [`npm run deploy`](./package.json) runs
+`vite build` then [`wrangler pages deploy`](https://developers.cloudflare.com/workers/wrangler/commands/#deploy) —
+with no separate server to provision.
+
+## Screenshots
+
+Generated with [Google Stitch](https://stitch.withgoogle.com/) from the design system in
+[`roasthook_design_system.md`](https://stitch.withgoogle.com/), then wired up to the real API described above.
+
+| | |
+|---|---|
+| **Roast** (`/`) <br> ![Home page: username input and AI-generated roast result](./assets/screenshots/home.png) | **Permalink** (`/r/:username`) <br> ![Shareable roast page with expandable history](./assets/screenshots/permalink.png) |
+| **Battle** (`/battle`) <br> ![Two profiles roasted head-to-head with a winner badge](./assets/screenshots/battle.png) | **Roast history** <br> ![Timeline of past roasts with activity annotations](./assets/screenshots/roast-history.png) |
+| **Opt-out** (`/opt-out`) <br> ![Self-serve opt-out form](./assets/screenshots/opt-out.png) | **Not found** (opted-out / never roasted) <br> ![Privacy-preserving empty state](./assets/screenshots/not-found.png) |
+| **Embed docs** (`/embed`) <br> ![Copyable badge markdown and rendered preview](./assets/screenshots/embed.png) | **Action docs** (`/action`) <br> ![GitHub Actions YAML for CI badge refresh](./assets/screenshots/action.png) |
 
 ## Features
 
@@ -107,7 +138,10 @@ note event delivery can lag [30 seconds to several hours](https://docs.github.co
 ```
 roasthook/
 ├── assets/
-│   └── logo.svg                 — README logo
+│   ├── logo.svg                 — README logo
+│   ├── how-it-works.svg         — request-flow diagram
+│   ├── architecture.svg         — layer/component diagram
+│   └── screenshots/             — Google Stitch page renders
 ├── functions/                   — Cloudflare Pages Functions (the backend)
 │   ├── _lib/
 │   │   ├── github.js            — GitHub REST + Events API helpers
