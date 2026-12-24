@@ -9,14 +9,19 @@
 </p>
 
 <p align="center">
-  <a href="#license"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg"></a>
-  <a href="https://developers.cloudflare.com/pages/"><img alt="Deploys on Cloudflare Pages" src="https://img.shields.io/badge/deploys%20on-Cloudflare%20Pages-f38020"></a>
-  <a href="https://react.dev/"><img alt="React 18" src="https://img.shields.io/badge/frontend-React%2018-61dafb"></a>
-  <a href="https://developers.cloudflare.com/d1/"><img alt="Cloudflare D1" src="https://img.shields.io/badge/database-Cloudflare%20D1-f38020"></a>
-  <a href="https://platform.openai.com/docs/models/gpt-4o-mini"><img alt="OpenAI gpt-4o-mini" src="https://img.shields.io/badge/model-gpt--4o--mini-412991"></a>
+  <a href="https://react.dev/"><img alt="React" src="https://img.shields.io/badge/React-18-61DAFB?style=for-the-badge&logo=react&logoColor=white"></a>
+  <a href="https://vitejs.dev/"><img alt="Vite" src="https://img.shields.io/badge/Vite-5-646CFF?style=for-the-badge&logo=vite&logoColor=white"></a>
+  <a href="https://tailwindcss.com/"><img alt="Tailwind CSS" src="https://img.shields.io/badge/Tailwind_CSS-3-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white"></a>
+  <a href="https://reactrouter.com/"><img alt="React Router" src="https://img.shields.io/badge/React_Router-6-CA4245?style=for-the-badge&logo=reactrouter&logoColor=white"></a>
+  <br />
+  <a href="https://developers.cloudflare.com/pages/"><img alt="Cloudflare Pages" src="https://img.shields.io/badge/Cloudflare_Pages-Functions-F38020?style=for-the-badge&logo=cloudflare&logoColor=white"></a>
+  <a href="https://developers.cloudflare.com/d1/"><img alt="Cloudflare D1" src="https://img.shields.io/badge/Cloudflare_D1-SQLite-F38020?style=for-the-badge&logo=cloudflare&logoColor=white"></a>
+  <a href="https://platform.openai.com/docs/models/gpt-4o-mini"><img alt="OpenAI" src="https://img.shields.io/badge/OpenAI-gpt--4o--mini-412991?style=for-the-badge&logo=openai&logoColor=white"></a>
+  <a href="./LICENSE"><img alt="License" src="https://img.shields.io/badge/License-MIT-lightgrey?style=for-the-badge"></a>
 </p>
 
 <p align="center">
+  <a href="#overview">Overview</a> ·
   <a href="#why-roasthook">Why</a> ·
   <a href="#how-it-works">How it works</a> ·
   <a href="#technical-architecture">Architecture</a> ·
@@ -24,10 +29,16 @@
   <a href="#features">Features</a> ·
   <a href="#tech-stack">Tech stack</a> ·
   <a href="#project-structure">Structure</a> ·
+  <a href="#api-reference">API reference</a> ·
+  <a href="#environment-variables">Env vars</a> ·
   <a href="#getting-started">Getting started</a> ·
   <a href="#deploying-to-cloudflare">Deploying</a> ·
+  <a href="#security--privacy">Security</a> ·
+  <a href="#decisions-worth-reviewing">Decisions</a> ·
+  <a href="#not-verified-yet">Not verified</a> ·
   <a href="#roadmap">Roadmap</a> ·
-  <a href="#faq">FAQ</a>
+  <a href="#faq">FAQ</a> ·
+  <a href="#contributing">Contributing</a>
 </p>
 
 ---
@@ -100,8 +111,8 @@ with no separate server to provision.
 
 ## Screenshots
 
-Generated with [Google Stitch](https://stitch.withgoogle.com/) from the design system in
-[`roasthook_design_system.md`](https://stitch.withgoogle.com/), then wired up to the real API described above.
+AI-generated UI mockups from a shared design system, then wired up to the real API described above —
+nothing below is a static image pretending to be a working app.
 
 | | |
 |---|---|
@@ -127,11 +138,40 @@ Generated with [Google Stitch](https://stitch.withgoogle.com/) from the design s
 | Layer | Choice | Why |
 |---|---|---|
 | Frontend | [React 18](https://react.dev/) + [React Router](https://reactrouter.com/) via [Vite](https://vitejs.dev/) | Fast dev loop, standard SPA routing |
-| Styling | [Tailwind CSS](https://tailwindcss.com/) | Tokens lifted directly from the generated [Google Stitch](https://stitch.withgoogle.com/) design system |
+| Styling | [Tailwind CSS](https://tailwindcss.com/) | Tokens lifted directly from a shared design-system spec (colors, type scale, spacing, motion) |
 | Backend | [Cloudflare Pages Functions](https://developers.cloudflare.com/pages/functions/) | Framework-agnostic `onRequestGet`/`onRequestPost`, no server framework needed |
 | Database | [Cloudflare D1](https://developers.cloudflare.com/d1/) | SQLite at the edge, free tier friendly |
 | Model | [OpenAI `gpt-4o-mini`](https://platform.openai.com/docs/models/gpt-4o-mini) | Cheap enough per-roast to run as a public demo |
 | Freshness signal | [GitHub public Events API](https://docs.github.com/en/rest/activity/events) | ETag-cacheable, no auth or app install required |
+
+## API reference
+
+All endpoints live under [`functions/`](./functions) as [Cloudflare Pages Functions](https://developers.cloudflare.com/pages/functions/).
+
+| Method | Path | Body | Response |
+|---|---|---|---|
+| `POST` | [`/api/roast`](./functions/api/roast.js) | `{ "username": string }` | `{ username, roast, cached, fresh }` — `403` if opted out, `404` if the GitHub user doesn't exist |
+| `GET` | [`/api/roast/:username`](./functions/api/roast/%5Busername%5D.js) | — | `{ username, roast, updatedAt, history[] }` — `404 { message: "not_found" }` if never roasted **or** opted out (identical either way) |
+| `POST` | [`/api/opt-out`](./functions/api/opt-out.js) | `{ "username": string }` | `{ username, opted_out: true }` |
+| `POST` | [`/api/battle`](./functions/api/battle.js) | `{ "fighter1": string, "fighter2": string }` | `{ fighter1: {username, roast}, fighter2: {username, roast}, winner, verdict }` |
+| `GET` | [`/badge/:username.json`](./functions/badge/%5Busername%5D.json.js) | — | [shields.io `endpoint` schema](https://shields.io/endpoint): `{ schemaVersion, label, message, color }` |
+
+## Environment variables
+
+Set locally in `.dev.vars` (copy from [`.env.example`](./.env.example)) and in production via
+[`wrangler pages secret put`](https://developers.cloudflare.com/workers/wrangler/commands/#secret).
+
+| Variable | Required | Purpose |
+|---|---|---|
+| `OPENAI_API_KEY` | ✅ | Authenticates calls to the [OpenAI API](https://platform.openai.com/docs/api-reference) for roast and battle generation |
+| `GITHUB_API_KEY` | optional | A [GitHub personal access token](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens) raises the unauthenticated [rate limit](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api) from 60 to 5,000 requests/hour |
+
+## Security & privacy
+
+- **No accounts, no stored credentials.** Nobody signs in; there's nothing to breach beyond the roast text itself.
+- **API keys never reach the browser.** `OPENAI_API_KEY` and `GITHUB_API_KEY` are only read inside [Pages Functions](https://developers.cloudflare.com/pages/functions/), which run server-side at Cloudflare's edge — see [Technical architecture](#technical-architecture).
+- **Opt-out is indistinguishable from never-roasted.** The [`/api/roast/:username`](./functions/api/roast/%5Busername%5D.js) handler returns the exact same `404` body for both, so opting out can't be used to fingerprint who has used RoastHook.
+- **Known gap**: opt-out has no ownership check yet — see [Not verified yet](#not-verified-yet) and the [Roadmap](#roadmap).
 
 ## Project structure
 
@@ -141,7 +181,7 @@ roasthook/
 │   ├── logo.svg                 — README logo
 │   ├── how-it-works.svg         — request-flow diagram
 │   ├── architecture.svg         — layer/component diagram
-│   └── screenshots/             — Google Stitch page renders
+│   └── screenshots/             — generated UI mockups, per page
 ├── functions/                   — Cloudflare Pages Functions (the backend)
 │   ├── _lib/
 │   │   ├── github.js            — GitHub REST + Events API helpers
@@ -251,12 +291,24 @@ No — see <a href="#how-it-works">How it works</a>. GitHub's own latency guidan
 Yes, any time, via <code>/opt-out</code> — no form, no waiting, and it's not publicly distinguishable from "never roasted."
 </details>
 
+## Contributing
+
+Issues and pull requests are welcome.
+
+1. [Fork the repo](https://docs.github.com/en/get-started/quickstart/fork-a-repo) and clone your fork.
+2. Follow [Getting started](#getting-started) to run it locally.
+3. Make your change and confirm `npm run build` still succeeds.
+4. Open a [pull request](https://docs.github.com/en/pull-requests) describing what changed and why.
+
+Please read [Decisions worth reviewing](#decisions-worth-reviewing) and [Not verified yet](#not-verified-yet)
+first — several known gaps (opt-out auth, rate limiting) are open invitations, not oversights nobody noticed.
+
 ## License
 
 [MIT](./LICENSE) — do whatever you want with it, including roasting it.
 
-## Credits
+## Acknowledgements
 
-- Design system generated with [Google Stitch](https://stitch.withgoogle.com/)
 - Fonts: [Mulish](https://fonts.google.com/specimen/Mulish), [Instrument Sans](https://fonts.google.com/specimen/Instrument+Sans), [Spline Sans Mono](https://fonts.google.com/specimen/Spline+Sans+Mono)
 - Badge format: [shields.io `endpoint` schema](https://shields.io/endpoint)
+- Icons in badges via [Simple Icons](https://simpleicons.org/), served through [shields.io](https://shields.io/)
