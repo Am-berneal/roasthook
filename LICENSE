@@ -1,6 +1,6 @@
 MIT License
 
-Copyright (c) 2026 RoastHook contributors
+Copyright (c) 2026 Am-berneal and RoastHook contributors
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -19,3 +19,70 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+-------------------------------------------------------------------------------
+SPDX-License-Identifier: MIT
+-------------------------------------------------------------------------------
+
+The text above this line is the official, unmodified MIT License (see
+https://opensource.org/license/mit/ and https://spdx.org/licenses/MIT.html).
+It must not be edited — a modified MIT license is no longer the MIT license,
+and tools that detect licenses by exact text match (GitHub's license
+detector included) will stop recognizing it. Everything below this line is
+explanatory only and is not part of the license grant.
+
+WHAT THIS MEANS IN PLAIN ENGLISH (non-binding summary)
+-------------------------------------------------------
+- You can use RoastHook's code for anything: personal projects, a company
+  product, a competing roast tool, whatever — commercial use is explicitly
+  allowed.
+- You can modify it, rename it, and redistribute your modified version,
+  including selling access to it.
+- You can bundle it into a larger project under a different license, as
+  long as this file (or its text) still travels with the parts that came
+  from here.
+- The only real obligation: keep the copyright notice and this license
+  text attached to any copy or substantial portion of the code you reuse.
+- There is no warranty. If a generated roast is factually wrong, if the
+  opt-out flow has the gap documented in the README's "Not verified yet"
+  section, or if your deployment runs up an OpenAI bill you didn't expect,
+  that risk is yours, not the authors'.
+- This summary is for convenience only. If the plain-English text above
+  and the legal MIT text at the top of this file ever conflict, the legal
+  text governs. For anything that actually matters, read the real text or
+  consult a lawyer — see https://choosealicense.com/licenses/mit/ for a
+  more detailed (still non-binding) breakdown of permissions, conditions,
+  and limitations.
+
+SCOPE
+-----
+This license covers the RoastHook source code in this repository: the
+React frontend (src/), the Cloudflare Pages Functions backend
+(functions/), configuration files, and the SVG/image assets created for
+this project (assets/). It does not cover:
+
+- Third-party open-source dependencies listed in package.json, each of
+  which is distributed under its own license (see THIRD-PARTY NOTICES
+  below and each package's own repository for specifics).
+- Content you generate by running RoastHook (the roast text itself, which
+  is produced by OpenAI's API per https://openai.com/policies/ and is
+  subject to OpenAI's own terms, not this license).
+- The RoastHook name or any project branding, to the extent trademark law
+  applies independently of copyright (MIT licenses copyright, not
+  trademarks).
+
+THIRD-PARTY NOTICES
+--------------------
+RoastHook is built on open-source software distributed under its own
+license. None of the following projects are affiliated with or endorse
+RoastHook; they are credited here because this project depends on them.
+
+  React             MIT License   https://github.com/facebook/react
+  React Router      MIT License   https://github.com/remix-run/react-router
+  Vite              MIT License   https://github.com/vitejs/vite
+  Tailwind CSS      MIT License   https://github.com/tailwindlabs/tailwindcss
+  Wrangler          MIT License   https://github.com/cloudflare/workers-sdk
+
+Cloudflare Pages, Pages Functions, and D1 are proprietary hosted services
+used under Cloudflare's own terms (https://www.cloudflare.com/terms/) and
+are not open-source software redistributed with this repository.
